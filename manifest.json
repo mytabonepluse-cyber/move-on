@@ -1,0 +1,25 @@
+{
+  "name": "MOVE ON – ബ്രോക്കർ ഇല്ലാത്ത വിപണി",
+  "short_name": "MOVE ON",
+  "description": "ബ്രോക്കർ ഇല്ലാത്ത ഭൂമി, വീട്, ഫ്ലാറ്റ് – ഉടമയിൽ നിന്ന് നേരിട്ട്",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#07142a",
+  "theme_color": "#07142a",
+  "lang": "ml",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function signed() { return request.auth != null; }
+    function isAdmin() { return signed() && exists(/databases/$(db)/documents/admins/$(request.auth.uid)); }
+    function ok() { return signed() && get(/databases/$(db)/documents/users/$(request.auth.uid)).data.blocked != true; }
+    function member(c) { return signed() && request.auth.uid in get(/databases/$(db)/documents/chats/$(c)).data.members; }
+
+    match /users/{u} {
+      allow read: if signed() && (request.auth.uid == u || isAdmin());
+      allow create: if request.auth.uid == u && request.resource.data.blocked == false;
+      allow update, delete: if isAdmin();
+    }
+    match /admins/{u} {
+      allow read: if request.auth.uid == u;
+      allow write: if false;
+    }
+    match /listings/{l} {
+      allow read: if true;
+      allow create: if ok() && request.resource.data.owner == request.auth.uid && request.resource.data.img.size() < 700000;
+      allow delete: if signed() && (resource.data.owner == request.auth.uid || isAdmin());
+    }
+    match /chats/{c} {
+      allow read: if signed() && request.auth.uid in resource.data.members;
+      allow create: if ok() && request.auth.uid in request.resource.data.members;
+      allow update: if signed() && request.auth.uid in resource.data.members
+                    && request.resource.data.members == resource.data.members;
+      match /messages/{m} {
+        allow read: if member(c);
+        allow create: if ok() && member(c) && request.resource.data.from == request.auth.uid;
+      }
+      match /ice/{i} {
+        allow read: if member(c);
+        allow create: if member(c);
+      }
+    }
+  }
+}
